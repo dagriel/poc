@@ -5,11 +5,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app/apps/api
 
-COPY apps/api/pyproject.toml /tmp/pyproject.toml
+COPY apps/api /app/apps/api
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir /tmp/pyproject.toml[dev]
-
-COPY apps/api /app/apps/api
+    pip install --no-cache-dir -e .[dev]
 
 EXPOSE 8000

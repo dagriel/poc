@@ -9,6 +9,7 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        enable_decoding=False,
     )
 
     app_name: str = Field(default="Coach Cognitivo ENEM Medicina API", alias="APP_NAME")
@@ -31,13 +32,24 @@ class Settings(BaseSettings):
         default=60,
         alias="JWT_ACCESS_TOKEN_EXPIRE_MINUTES",
     )
-    backend_cors_origins: list[str] = Field(
-        default=["http://localhost:3000"],
+    backend_cors_origins_raw: str = Field(
+        default="http://localhost:3000",
         alias="BACKEND_CORS_ORIGINS",
     )
     posthog_api_key: str | None = Field(default=None, alias="POSTHOG_API_KEY")
     posthog_host: str | None = Field(default=None, alias="POSTHOG_HOST")
     telemetry_enabled: bool = Field(default=True, alias="TELEMETRY_ENABLED")
+
+    @property
+    def backend_cors_origins(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.backend_cors_origins_raw.replace("[", "")
+            .replace("]", "")
+            .replace('"', "")
+            .split(",")
+            if origin.strip()
+        ]
 
 
 @lru_cache

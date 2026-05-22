@@ -2,13 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
+import { saveUserId } from "@/features/onboarding/storage";
 import {
   onboardingSchema,
   type OnboardingFormValues,
 } from "@/features/onboarding/schema";
+import { apiClient } from "@/lib/api/client";
 
 const scoreOptions: Array<OnboardingFormValues["estimatedScoreRange"]> = [
   "650-700",
@@ -27,6 +29,9 @@ const difficultyOptions: Array<OnboardingFormValues["perceivedDifficulty"]> = [
 ];
 
 export function OnboardingForm() {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
   const defaultValues = useMemo<OnboardingFormValues>(
     () => ({
       targetCourse: "Medicina",
@@ -42,14 +47,35 @@ export function OnboardingForm() {
     mode: "onChange",
   });
 
-  const onSubmit = (values: OnboardingFormValues) => {
-    const params = new URLSearchParams({
-      course: values.targetCourse,
-      score: values.estimatedScoreRange,
-      difficulty: values.perceivedDifficulty,
-    });
+  const onSubmit = async (values: OnboardingFormValues) => {
+    try {
+      setIsSubmitting(true);
+      setSubmitError(null);
 
-    window.location.href = `/diagnostic?${params.toString()}`;
+      const user = await apiClient.createOnboardingUser({
+        target_course: values.targetCourse,
+        estimated_score_range: values.estimatedScoreRange,
+        perceived_difficulty: values.perceivedDifficulty,
+      });
+
+      saveUserId(user.id);
+
+      const params = new URLSearchParams({
+        course: values.targetCourse,
+        score: values.estimatedScoreRange,
+        difficulty: values.perceivedDifficulty,
+      });
+
+      window.location.href = `/diagnostic?${params.toString()}`;
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? "Não foi possível iniciar seu diagnóstico agora."
+          : "Erro inesperado ao iniciar diagnóstico.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -121,6 +147,12 @@ export function OnboardingForm() {
           </div>
         </section>
 
+        {submitError ? (
+          <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+            {submitError}
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Link
             href="/"
@@ -131,9 +163,10 @@ export function OnboardingForm() {
 
           <button
             type="submit"
-            className="inline-flex items-center justify-center rounded-2xl bg-primary px-6 py-4 text-sm font-semibold text-slate-950 transition hover:opacity-90"
+            disabled={isSubmitting}
+            className="inline-flex items-center justify-center rounded-2xl bg-primary px-6 py-4 text-sm font-semibold text-slate-950 transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Iniciar sessão diagnóstica
+            {isSubmitting ? "Preparando diagnóstico..." : "Iniciar sessão diagnóstica"}
           </button>
         </div>
       </form>

@@ -53,10 +53,12 @@ services:
       - "3000:3000"
     volumes:
       - ./apps/web:/app/apps/web
+      - web_node_modules:/app/apps/web/node_modules
       - ./packages:/app/packages
       - ./package.json:/app/package.json
       - ./pnpm-workspace.yaml:/app/pnpm-workspace.yaml
-    command: pnpm --filter web dev --hostname 0.0.0.0 --port 3000
+    command: npm run dev -- --hostname 0.0.0.0 --port 3000
 
 volumes:
   postgres_data:
+  web_node_modules:

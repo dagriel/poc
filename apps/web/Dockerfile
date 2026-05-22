@@ -7,13 +7,13 @@ RUN corepack enable
 
 WORKDIR /app
 
-COPY package.json pnpm-workspace.yaml /app/
+COPY package.json package-lock.json pnpm-workspace.yaml /app/
 COPY apps/web/package.json /app/apps/web/package.json
 
-RUN pnpm install --no-frozen-lockfile
+RUN npm install
+RUN cd /app/apps/web && npm install
 
 COPY apps/web /app/apps/web
-COPY packages /app/packages
 
 WORKDIR /app/apps/web
 
