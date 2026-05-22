@@ -1,0 +1,12 @@
+{
+  "name": "coach-cognitivo-enem-medicina",
+  "private": true,
+  "packageManager": "pnpm@9.12.3",
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev": "pnpm --parallel --filter web --filter @coach/contracts dev",
+    "lint": "pnpm --filter web lint",
+    "format": "pnpm --filter web format",
+    "typecheck": "pnpm --filter web typecheck"
+  }
+}
