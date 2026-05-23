@@ -1,7 +1,18 @@
-.PHONY: setup up down logs api-shell db-shell web-shell migrate makemigrations lint format test
+.PHONY: setup bootstrap reset up down logs api-shell db-shell web-shell migrate seed makemigrations lint format test
 
 setup:
 	copy .env.example .env
+
+bootstrap:
+	docker compose up --build -d
+	docker compose exec api alembic upgrade head
+	docker compose exec api python -m app.db.seed_runner
+
+reset:
+	docker compose down -v
+	docker compose up --build -d
+	docker compose exec api alembic upgrade head
+	docker compose exec api python -m app.db.seed_runner
 
 up:
 	docker compose up --build
@@ -23,6 +34,9 @@ web-shell:
 
 migrate:
 	docker compose exec api alembic upgrade head
+
+seed:
+	docker compose exec api python -m app.db.seed_runner
 
 makemigrations:
 	docker compose exec api alembic revision --autogenerate -m "$(m)"
